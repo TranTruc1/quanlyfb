@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mở Link Facebook và Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #ccc;
+        }
+        th {
+            background-color: #eaeaea;
+        }
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            transition: background-color 0.3s;
+            margin: 0 5px;
+        }
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        input[type="checkbox"]:hover {
+            transform: scale(1.2);
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button.delete {
+            background-color: red;
+        }
+        button.delete:hover {
+            background-color: darkred;
+        }
+        button.sort-handle {
+            cursor: grab;
+            background-color: #6c757d;
+        }
+        button.copy-pages, button.remember-btn {
+            background-color: #28a745;
+            padding: 8px 15px;
+            height: 36px;
+            font-size: 14px;
+            border-radius: 5px;
+            margin: 0 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        button.copy-pages:hover, button.remember-btn:hover {
+            background-color: #218838;
+        }
+        .button-container {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        .search-container {
+            margin-right: auto;
+        }
+        #searchInput {
+            padding: 8px 10px;
+            height: 36px;
+            width: 400px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        #searchInput:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .active {
+            background-color: #d9d9d9;
+        }
+        table td:nth-child(1) {
+            width: 50px;
+        }
+        table td:nth-child(1) img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+        table td:nth-child(2), table th:nth-child(2) {
+            width: 30%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            position: relative;
+        }
+        table td:nth-child(2):hover {
+            cursor: pointer;
+            background-color: #e9ecef;
+        }
+        table td:nth-child(3), table th:nth-child(3) {
+            width: auto;
+        }
+        table td:nth-child(4), table th:nth-child(4) {
+            width: 50px;
+            text-align: center;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 400px;
+            text-align: center;
+        }
+        .modal input {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .modal button {
+            margin: 5px;
+        }
+        .modal ul {
+            list-style: none;
+            padding: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .modal ul li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal ul li button {
+            background-color: red;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+        .toast-success {
+            background-color: #28a745;
+        }
+        .toast-error {
+            background-color: #dc3545;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .remembered-tags-container {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 10px;
+            gap: 5px;
+        }
+        .remembered-tag {
+            background-color: #17a2b8;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+        .remembered-tag:hover {
+            background-color: #138496;
+        }
+        .remembered-tag .delete-tag {
+            background: none;
+            color: white;
+            font-size: 12px;
+            margin-left: 8px;
+            padding: 0;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <input type="text" id="token" placeholder="Enter token here" style="width: 400px; padding: 10px; margin-bottom: 20px;">
+    <button onclick="openLink()">Open Link</button>
+            <button id="copyJsonBtn">Copy JSON</button>
+        <button id="copyJsBtn">Copy JS</button>
+
+    <div id="tokenSection" style="margin-bottom: 15px;">
+        <input type="text" id="tokenInput" placeholder="Nhập data" style="width: 400px; padding: 10px;">
+        <button id="saveTokenBtn">Lưu Data</button>
+        <button id="addPageBtn">Thêm Page</button>
+        <button id="copyPagesBtn" class="copy-pages">Copy Pages</button>
+        <button id="copyMessBtn" class="copy-pages">Copy Link Mess</button>
+        <div class="remembered-tags-container" id="rememberedTags"></div>
+    </div>
+
+    <div class="button-container">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên, ID hoặc danh sách" onkeyup="filterTable()">
+        </div>
+        <button id="openAllFacebookBtn" class="copy-pages">Mở Đồng Loạt Facebook</button>
+        <button id="openAllChatBtn" class="copy-pages">Mở Đồng Loạt Chat</button>
+        <button id="openAllCareBtn" class="copy-pages">Mở Đồng Loạt Chăm</button>
+        <button id="rememberBtn" class="remember-btn">Ghi Nhớ</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Hình ảnh</th>
+                <th>Tên page</th>
+                <th>Hành động</th>
+                <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+            </tr>
+        </thead>
+        <tbody id="buttonContainer"></tbody>
+    </table>
+
+    <!-- Modal Thêm Page -->
+    <div id="addPageModal" class="modal">
+        <div class="modal-content">
+            <h2>Thêm Page</h2>
+            <input type="text" id="modalPageId" placeholder="Nhập ID Page">
+            <input type="text" id="modalPageName" placeholder="Nhập Tên Page">
+            <input type="text" id="modalPageImage" placeholder="Nhập URL Hình Ảnh">
+            <button onclick="saveNewPage()">Lưu</button>
+            <button onclick="closeModal('addPageModal')">Hủy</button>
+        </div>
+    </div>
+
+    <!-- Modal Chỉnh sửa Page -->
+    <div id="editPageModal" class="modal">
+        <div class="modal-content">
+            <h2>Chỉnh sửa Page</h2>
+            <input type="text" id="editPageId" placeholder="Nhập ID Page">
+            <input type="text" id="editPageName" placeholder="Nhập Tên Page">
+            <input type="text" id="editPageImage" placeholder="Nhập URL Hình Ảnh">
+            <button onclick="saveEditedPage()">Lưu</button>
+            <button onclick="closeModal('editPageModal')">Hủy</button>
+        </div>
+    </div>
+
+    <!-- Modal Ghi Nhớ -->
+    <div id="rememberModal" class="modal">
+        <div class="modal-content">
+            <h2>Ghi Nhớ Danh Sách</h2>
+            <input type="text" id="rememberName" placeholder="Nhập tên danh sách">
+            <button onclick="saveRememberedList()">Lưu</button>
+            <button onclick="closeModal('rememberModal')">Hủy</button>
+            <h3>Danh Sách Đã Lưu</h3>
+            <ul id="rememberedLists"></ul>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+
+    <script>
+        let selectedPages = new Set();
+        let rememberedLists = JSON.parse(localStorage.getItem('remembered_lists')) || {};
+        const MAX_PAGES = 15;
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 500);
+            }, 2000);
+        }
+
+        async function convertImageToBase64(url) {
+            if (!url) return '';
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(blob);
+                });
+            } catch (err) {
+                console.error('Lỗi khi chuyển đổi ảnh sang base64:', err);
+                return '';
+            }
+        }
+
+        async function fetchAllPages(accessToken) {
+            let jsonData;
+            try {
+                jsonData = JSON.parse(accessToken);
+            } catch (err) {
+                showToast('Dữ liệu nhập vào không đúng định dạng JSON!', 'error');
+                return;
+            }
+
+            const formattedData = jsonData.data.map(item => ({
+                id: item.id,
+                attribute: item.name,
+                image: item.picture.data.url,
+                img3: ''
+            }));
+
+            const promises = formattedData.map(async (item) => {
+                item.img3 = await convertImageToBase64(item.image);
+            });
+
+            await Promise.all(promises);
+
+            if (formattedData.length > 0) {
+                localStorage.removeItem('page_id');
+                localStorage.setItem('page_id', JSON.stringify(formattedData));
+                console.log('Đã lưu page_id với base64 vào localStorage:', formattedData);
+                createButtons();
+                console.log("đã cập nhật");
+            }
+        }
+
+        document.getElementById('saveTokenBtn').addEventListener('click', () => {
+            const accessToken = document.getElementById('tokenInput').value;
+            if (accessToken) {
+                fetchAllPages(accessToken);
+            } else {
+                showToast('Vui lòng nhập Data!', 'error');
+            }
+        });
+
+        document.getElementById('copyJsonBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để copy JSON!', 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            const selectedPagesData = currentData.filter(page => selectedPages.has(page.id));
+            const textToCopy = JSON.stringify(selectedPagesData, null, 2);
+
+            copyToClipboard(textToCopy, 'Đã copy JSON thành công!', 'Đã copy JSON bằng phương pháp dự phòng!');
+        });
+
+        document.getElementById('copyJsBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để copy JS!', 'error');
+                return;
+            }
+
+            // Lấy dữ liệu hiện tại từ localStorage
+            let currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+
+            // Lọc các page được chọn
+            const selectedPagesData = Array.from(selectedPages).map(id => 
+                currentData.find(page => page.id === id) || { id }
+            );
+
+            // Thêm các page được chọn vào danh sách hiện tại, tránh trùng lặp
+            selectedPagesData.forEach(newPage => {
+                if (!currentData.some(page => page.id === newPage.id)) {
+                    currentData.push(newPage);
+                }
+            });
+
+            // Tạo chuỗi JS để copy
+            const textToCopy = `localStorage.setItem('page_id', JSON.stringify(${JSON.stringify(currentData, null, 2)}));`;
+
+            // Copy vào clipboard
+            copyToClipboard(textToCopy, 'Đã copy JS thành công!', 'Lỗi khi copy JS, đã sử dụng phương pháp dự phòng!');
+        });
+
+        document.getElementById('copyPagesBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để copy!', 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            const selectedPagesData = Array.from(selectedPages).map(id => {
+                const item = currentData.find(page => page.id === id);
+                return `${item.attribute} - https://www.facebook.com/${item.id}`;
+            });
+
+            const formattedText = selectedPagesData.map((page, index) => `${index + 1}. ${page}`).join('\n');
+
+            copyToClipboard(formattedText, 'Đã copy danh sách page được chọn thành công!', 'Đã copy danh sách page được chọn bằng phương pháp dự phòng!');
+        });
+
+        document.getElementById('copyMessBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để copy link Mess!', 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            const selectedMessLinks = Array.from(selectedPages).map(id => {
+                const item = currentData.find(page => page.id === id);
+                return `https://business.facebook.com/latest/inbox/all?asset_id=${item.id}`;
+            });
+
+            const formattedText = selectedMessLinks.join('\n');
+
+            copyToClipboard(formattedText, 'Đã copy link Messenger thành công!', 'Đã copy link Messenger bằng phương pháp dự phòng!');
+        });
+
+        document.getElementById('openAllFacebookBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để mở đồng loạt Facebook!', 'error');
+                return;
+            }
+            if (selectedPages.size > MAX_PAGES) {
+                showToast(`Không thể mở quá ${MAX_PAGES} page cùng lúc!`, 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            selectedPages.forEach(id => {
+                const item = currentData.find(page => page.id === id);
+                if (item) {
+                    window.open(`https://www.facebook.com/${item.id}`, '_blank');
+                }
+            });
+
+            showToast('Đã mở các link Facebook thành công!', 'success');
+        });
+
+        document.getElementById('openAllChatBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để mở đồng loạt Chat!', 'error');
+                return;
+            }
+            if (selectedPages.size > MAX_PAGES) {
+                showToast(`Không thể mở quá ${MAX_PAGES} page cùng lúc!`, 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            selectedPages.forEach(id => {
+                const item = currentData.find(page => page.id === id);
+                if (item) {
+                    window.open(`https://business.facebook.com/latest/inbox/all/?asset_id=${item.id}`, '_blank');
+                }
+            });
+
+            showToast('Đã mở các link Chat thành công!', 'success');
+        });
+
+        document.getElementById('openAllCareBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để mở đồng loạt Chăm!', 'error');
+                return;
+            }
+            if (selectedPages.size > MAX_PAGES) {
+                showToast(`Không thể mở quá ${MAX_PAGES} page cùng lúc!`, 'error');
+                return;
+            }
+
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            selectedPages.forEach(id => {
+                const item = currentData.find(page => page.id === id);
+                if (item) {
+                    window.open(`https://www.facebook.com/?id=${item.id}`, '_blank');
+                }
+            });
+
+            showToast('Đã mở các link Chăm thành công!', 'success');
+        });
+
+        document.getElementById('rememberBtn').addEventListener('click', () => {
+            if (selectedPages.size === 0) {
+                showToast('Vui lòng chọn ít nhất một page để ghi nhớ!', 'error');
+                return;
+            }
+            document.getElementById('rememberModal').style.display = 'flex';
+            document.getElementById('rememberName').value = '';
+            updateRememberedLists();
+        });
+
+        function saveRememberedList() {
+            const name = document.getElementById('rememberName').value.trim();
+            if (!name) {
+                showToast('Vui lòng nhập tên danh sách!', 'error');
+                return;
+            }
+            if (rememberedLists[name]) {
+                showToast('Tên danh sách đã tồn tại!', 'error');
+                return;
+            }
+            rememberedLists[name] = Array.from(selectedPages);
+            localStorage.setItem('remembered_lists', JSON.stringify(rememberedLists));
+            closeModal('rememberModal');
+            updateRememberedTags();
+            showToast('Đã lưu danh sách thành công!', 'success');
+        }
+
+        function deleteRememberedList(name) {
+            delete rememberedLists[name];
+            localStorage.setItem('remembered_lists', JSON.stringify(rememberedLists));
+            updateRememberedLists();
+            updateRememberedTags();
+            showToast('Đã xóa danh sách thành công!', 'success');
+        }
+
+        function loadRememberedList(name) {
+            if (rememberedLists[name]) {
+                selectedPages = new Set(rememberedLists[name]);
+                createButtons();
+                closeModal('rememberModal');
+                showToast(`Đã tải danh sách "${name}"!`, 'success');
+            }
+        }
+
+        function updateRememberedLists() {
+            const listContainer = document.getElementById('rememberedLists');
+            listContainer.innerHTML = '';
+            for (const name in rememberedLists) {
+                const li = document.createElement('li');
+                const span = document.createElement('span');
+                span.textContent = name;
+                span.style.cursor = 'pointer';
+                span.onclick = () => loadRememberedList(name);
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Xóa';
+                deleteBtn.onclick = () => deleteRememberedList(name);
+                li.appendChild(span);
+                li.appendChild(deleteBtn);
+                listContainer.appendChild(li);
+            }
+        }
+
+        function updateRememberedTags() {
+            const tagsContainer = document.getElementById('rememberedTags');
+            tagsContainer.innerHTML = '';
+            for (const name in rememberedLists) {
+                const tag = document.createElement('div');
+                tag.className = 'remembered-tag';
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = name;
+                nameSpan.onclick = () => {
+                    selectedPages = new Set(rememberedLists[name]);
+                    createButtons();
+                    showToast(`Đã tải danh sách "${name}"!`, 'success');
+                };
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-tag';
+                deleteBtn.textContent = '×';
+                deleteBtn.onclick = () => {
+                    deleteRememberedList(name);
+                };
+                tag.appendChild(nameSpan);
+                tag.appendChild(deleteBtn);
+                tagsContainer.appendChild(tag);
+            }
+        }
+
+        function copyToClipboard(text, successMessage, fallbackMessage) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMessage, 'success'))
+                    .catch(err => {
+                        console.error('Lỗi khi copy vào clipboard:', err);
+                        fallbackCopy(text, fallbackMessage);
+                    });
+            } else {
+                fallbackCopy(text, fallbackMessage);
+            }
+        }
+
+        function fallbackCopy(text, message) {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message, 'success');
+            } catch (err) {
+                console.error('Lỗi khi sử dụng fallback copy:', err);
+                showToast('Không thể copy, vui lòng thử lại!', 'error');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('input[name="selectPage"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+                const id = checkbox.value;
+                if (selectAllCheckbox.checked) {
+                    selectedPages.add(id);
+                } else {
+                    selectedPages.delete(id);
+                }
+            });
+        }
+
+        document.getElementById('addPageBtn').addEventListener('click', () => {
+            document.getElementById('addPageModal').style.display = 'flex';
+            document.getElementById('modalPageId').value = '';
+            document.getElementById('modalPageName').value = '';
+            document.getElementById('modalPageImage').value = '';
+        });
+
+        async function saveNewPage() {
+            const pageId = document.getElementById('modalPageId').value.trim();
+            const pageName = document.getElementById('modalPageName').value.trim();
+            const pageImage = document.getElementById('modalPageImage').value.trim();
+
+            if (pageId && pageName && pageImage) {
+                const newPage = {
+                    id: pageId,
+                    attribute: pageName,
+                    image: pageImage,
+                    img3: await convertImageToBase64(pageImage)
+                };
+
+                let currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+                currentData.push(newPage);
+                localStorage.setItem('page_id', JSON.stringify(currentData));
+                createButtons();
+                closeModal('addPageModal');
+                showToast('Đã thêm page thành công!', 'success');
+            } else {
+                showToast('Vui lòng điền đầy đủ ID, Tên và URL Hình Ảnh!', 'error');
+            }
+        }
+
+        function parseSearchInput(input) {
+            const listPattern = /^\d+\.\s+(.+?)\s+-\s+(https:\/\/www\.facebook\.com\/(\d+))/gm;
+            const matches = [...input.matchAll(listPattern)];
+
+            if (matches.length > 0) {
+                return matches.map(match => {
+                    const name = match[1].trim();
+                    const id = match[3];
+                    return { name, id };
+                });
+            } else {
+                return [{ name: input.trim(), id: input.trim() }];
+            }
+        }
+
+        function createButtons() {
+            const container = document.getElementById('buttonContainer');
+            container.innerHTML = '';
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            const searchInput = document.getElementById('searchInput').value;
+            const isSearching = searchInput.length > 0;
+
+            const searchTerms = parseSearchInput(searchInput);
+
+            currentData.forEach((item, index) => {
+                const row = document.createElement('tr');
+
+                const imgCell = document.createElement('td');
+                const img = document.createElement('img');
+                img.src = item.img3 || item.image || '';
+                imgCell.appendChild(img);
+                row.appendChild(imgCell);
+
+                const nameCell = document.createElement('td');
+                nameCell.textContent = item.attribute;
+                nameCell.setAttribute('title', item.attribute);
+                row.appendChild(nameCell);
+
+                if (isSearching) {
+                    let isMatch = false;
+                    for (const term of searchTerms) {
+                        const nameRegex = new RegExp(term.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+                        if (nameRegex.test(item.attribute) || term.id === item.id) {
+                            isMatch = true;
+                        }
+                    }
+                    if (!isMatch) {
+                        return;
+                    }
+                }
+
+                const actionCell = document.createElement('td');
+
+                const facebookButton = document.createElement('button');
+                facebookButton.textContent = 'Mở Facebook';
+                facebookButton.onclick = () => {
+                    markActiveRow(row);
+                    window.open(`https://www.facebook.com/${item.id}`, '_blank');
+                };
+
+                const chatButton = document.createElement('button');
+                chatButton.textContent = 'Mở Chat';
+                chatButton.onclick = () => {
+                    markActiveRow(row);
+                    window.open(`https://business.facebook.com/latest/inbox/all/?asset_id=${item.id}`, '_blank');
+                };
+
+                const openCareButton = document.createElement('button');
+                openCareButton.textContent = 'Mở Chăm';
+                openCareButton.onclick = () => {
+                    markActiveRow(row);
+                    window.open(`https://www.facebook.com/?id=${item.id}`, '_blank');
+                };
+
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Xóa';
+                deleteButton.classList.add('delete');
+                deleteButton.onclick = () => {
+                    deleteItem(index);
+                };
+
+                const editButton = document.createElement('button');
+                editButton.textContent = 'Chỉnh sửa';
+                editButton.onclick = () => {
+                    openEditModal(index, item.id, item.attribute, item.image);
+                };
+
+                const sortButton = document.createElement('button');
+                sortButton.textContent = 'Sắp xếp';
+                sortButton.classList.add('sort-handle');
+                if (!isSearching) {
+                    actionCell.appendChild(sortButton);
+                }
+
+                actionCell.appendChild(facebookButton);
+                actionCell.appendChild(chatButton);
+                actionCell.appendChild(openCareButton);
+                actionCell.appendChild(deleteButton);
+                actionCell.appendChild(editButton);
+                row.appendChild(actionCell);
+
+                const checkboxCell = document.createElement('td');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'selectPage';
+                checkbox.value = item.id;
+                checkbox.checked = selectedPages.has(item.id);
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        selectedPages.add(item.id);
+                    } else {
+                        selectedPages.delete(item.id);
+                    }
+                    updateSelectAllCheckbox();
+                });
+                checkboxCell.appendChild(checkbox);
+                row.appendChild(checkboxCell);
+
+                container.appendChild(row);
+            });
+
+            updateSelectAllCheckbox();
+        }
+
+        function updateSelectAllCheckbox() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('input[name="selectPage"]');
+            const allChecked = checkboxes.length > 0 && Array.from(checkboxes).every(checkbox => checkbox.checked);
+            selectAllCheckbox.checked = allChecked;
+        }
+
+        function filterTable() {
+            createButtons();
+        }
+
+        function markActiveRow(row) {
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => row.classList.remove('active'));
+            row.classList.add('active');
+        }
+
+        function deleteItem(index) {
+            const currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+            const deletedId = currentData[index].id;
+            selectedPages.delete(deletedId);
+            for (const name in rememberedLists) {
+                rememberedLists[name] = rememberedLists[name].filter(id => id !== deletedId);
+            }
+            localStorage.setItem('remembered_lists', JSON.stringify(rememberedLists));
+            currentData.splice(index, 1);
+            localStorage.setItem('page_id', JSON.stringify(currentData));
+            createButtons();
+            updateRememberedTags();
+            showToast('Đã xóa page thành công!', 'success');
+        }
+
+        function openEditModal(index, id, name, image) {
+            document.getElementById('editPageModal').style.display = 'flex';
+            document.getElementById('editPageId').value = id;
+            document.getElementById('editPageName').value = name;
+            document.getElementById('editPageImage').value = image;
+            window.editIndex = index;
+        }
+
+        async function saveEditedPage() {
+            const pageId = document.getElementById('editPageId').value.trim();
+            const pageName = document.getElementById('editPageName').value.trim();
+            const pageImage = document.getElementById('editPageImage').value.trim();
+
+            if (pageId && pageName && pageImage) {
+                const newPage = {
+                    id: pageId,
+                    attribute: pageName,
+                    image: pageImage,
+                    img3: await convertImageToBase64(pageImage)
+                };
+
+                let currentData = JSON.parse(localStorage.getItem('page_id')) || [];
+                const oldId = currentData[window.editIndex].id;
+                if (oldId !== pageId) {
+                    selectedPages.delete(oldId);
+                    if (selectedPages.has(oldId)) {
+                        selectedPages.add(pageId);
+                    }
+                    for (const name in rememberedLists) {
+                        if (rememberedLists[name].includes(oldId)) {
+                            rememberedLists[name] = rememberedLists[name].map(id => id === oldId ? pageId : id);
+                        }
+                    }
+                    localStorage.setItem('remembered_lists', JSON.stringify(rememberedLists));
+                }
+                currentData[window.editIndex] = newPage;
+                localStorage.setItem('page_id', JSON.stringify(currentData));
+                createButtons();
+                updateRememberedTags();
+                closeModal('editPageModal');
+                showToast('Đã sửa page thành công!', 'success');
+            } else {
+                showToast('Vui lòng điền đầy đủ ID, Tên và URL Hình Ảnh!', 'error');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        new Sortable(document.getElementById('buttonContainer'), {
+            handle: '.sort-handle',
+            animation: 150,
+            onEnd: () => {
+                const newData = Array.from(document.getElementById('buttonContainer').children).map(row => {
+                    const name = row.querySelector('td:nth-child(2)').textContent;
+                    const currentData = JSON.parse(localStorage.getItem('page_id'));
+                    return currentData.find(item => item.attribute === name);
+                });
+                localStorage.setItem('page_id', JSON.stringify(newData));
+                createButtons();
+                showToast('Đã sắp xếp thành công!', 'success');
+            }
+        });
+
+        createButtons();
+        updateRememberedTags();
+
+        function openLink() {
+            const token = document.getElementById("token").value;
+            const url = `https://graph.facebook.com/v18.0/me/accounts?fields=id,name,picture,perms,access_token&limit=10000&access_token=${token}`;
+            window.open(url, "_blank");
+        }
+    </script>
+</body>
+</html>
